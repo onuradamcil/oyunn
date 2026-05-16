@@ -1,0 +1,1615 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Minimalist Survivors</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Outfit', 'sans-serif'],
+            body: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            void: {
+              950: '#06080f',
+              900: '#0a0e1a',
+              850: '#0d1224',
+              800: '#111827',
+              750: '#141d2e',
+              700: '#1a2332',
+              600: '#243042',
+              500: '#334155',
+            },
+            neon: {
+              blue: '#3b82f6',
+              cyan: '#06b6d4',
+              glow: 'rgba(59, 130, 246, 0.4)',
+            },
+            gold: {
+              400: '#facc15',
+              300: '#fde047',
+              glow: 'rgba(250, 204, 21, 0.3)',
+            },
+            crimson: {
+              500: '#ef4444',
+              600: '#dc2626',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      overflow: hidden;
+      height: 100%;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: #020408;
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* === Mobile Frame === */
+    .mobile-frame {
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      max-height: 932px;
+      position: relative;
+      overflow: hidden;
+      background: #06080f;
+    }
+
+    @media (min-width: 640px) {
+      .mobile-frame {
+        height: 90vh;
+        max-height: 850px;
+        border-radius: 40px;
+        border: 1px solid rgba(59, 130, 246, 0.15);
+        box-shadow: 0 0 80px rgba(59, 130, 246, 0.08), 0 25px 50px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    /* === Screen Management === */
+    .screen {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 0;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: all;
+      z-index: 10;
+    }
+
+    /* === Lobby Background === */
+    .lobby-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 55%, #0f172a 0%, #06080f 60%, #020408 100%);
+    }
+
+    .lobby-aura {
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, rgba(6, 182, 212, 0.05) 40%, transparent 70%);
+      animation: auraPulse 6s ease-in-out infinite;
+    }
+
+    .lobby-aura::before {
+      content: '';
+      position: absolute;
+      inset: 20%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 60%);
+      animation: auraPulse 6s ease-in-out infinite 1s;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+      50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+    }
+
+    .lobby-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .lp {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: rgba(59, 130, 246, 0.5);
+      border-radius: 50%;
+      animation: lpFloat linear infinite;
+    }
+
+    @keyframes lpFloat {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-120px) translateX(20px); opacity: 0; }
+    }
+
+    /* === Wizard Silhouette === */
+    .wizard-container {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 200px;
+      height: 280px;
+    }
+
+    .wizard-silhouette {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 30px rgba(59, 130, 246, 0.2)) drop-shadow(0 0 60px rgba(59, 130, 246, 0.08));
+      animation: wizardIdle 4s ease-in-out infinite;
+    }
+
+    @keyframes wizardIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .wizard-glow {
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 20px;
+      background: radial-gradient(ellipse, rgba(59, 130, 246, 0.25) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: glowPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.6; }
+      50% { transform: translateX(-50%) scaleX(1.3); opacity: 1; }
+    }
+
+    /* === Buttons === */
+    .btn-play {
+      position: relative;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      border: none;
+      border-radius: 20px;
+      padding: 22px 72px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 3px;
+      color: white;
+      cursor: pointer;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.3), 0 8px 32px rgba(37, 99, 235, 0.35), 0 0 60px rgba(37, 99, 235, 0.15);
+    }
+
+    .btn-play::before {
+      content: '';
+      position: absolute;
+      inset: 1px;
+      border-radius: 19px;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 50%, #1d4ed8 100%);
+      z-index: 1;
+    }
+
+    .btn-play span {
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn-play::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 1;
+    }
+
+    .btn-play:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.5), 0 12px 40px rgba(37, 99, 235, 0.45), 0 0 80px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn-play:hover::after {
+      opacity: 1;
+    }
+
+    .btn-play:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(17, 24, 39, 0.7);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      color: rgba(148, 163, 184, 0.8);
+    }
+
+    .btn-icon:hover {
+      background: rgba(59, 130, 246, 0.15);
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #3b82f6;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(59, 130, 246, 0.2);
+    }
+
+    .btn-icon:active {
+      transform: translateY(0) scale(0.95);
+    }
+
+    /* === Currency === */
+    .currency-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      background: rgba(17, 24, 39, 0.75);
+      border: 1px solid rgba(250, 204, 21, 0.15);
+      border-radius: 50px;
+      backdrop-filter: blur(12px);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: #facc15;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 16px rgba(250, 204, 21, 0.08);
+    }
+
+    .currency-pill .diamond {
+      width: 18px;
+      height: 18px;
+      filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.5));
+    }
+
+    /* === Segmented Tab Bar === */
+    .tab-bar {
+      display: flex;
+      background: rgba(17, 24, 39, 0.6);
+      border: 1px solid rgba(59, 130, 246, 0.1);
+      border-radius: 16px;
+      padding: 4px;
+      backdrop-filter: blur(12px);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      color: rgba(148, 163, 184, 0.7);
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      letter-spacing: 0.5px;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(6, 182, 212, 0.1));
+      color: #60a5fa;
+      box-shadow: 0 2px 12px rgba(59, 130, 246, 0.15), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .tab-btn:not(.active):hover {
+      color: rgba(148, 163, 184, 1);
+    }
+
+    /* === Upgrade Card === */
+    .upgrade-card {
+      background: rgba(17, 24, 39, 0.5);
+      border: 1px solid rgba(59, 130, 246, 0.08);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .upgrade-card:hover {
+      border-color: rgba(59, 130, 246, 0.2);
+      background: rgba(17, 24, 39, 0.65);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .progress-track {
+      height: 6px;
+      background: rgba(59, 130, 246, 0.08);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #3b82f6, #06b6d4);
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 20px;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2));
+      border-radius: 3px;
+    }
+
+    .btn-upgrade {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border: none;
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 12px rgba(37, 99, 235, 0.3);
+      white-space: nowrap;
+    }
+
+    .btn-upgrade:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-upgrade:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .btn-upgrade:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* === Rune Slots === */
+    .rune-slot {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px dashed rgba(59, 130, 246, 0.25);
+      background: rgba(17, 24, 39, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .rune-slot::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px dashed rgba(59, 130, 246, 0.1);
+      animation: slotRotate 20s linear infinite;
+    }
+
+    @keyframes slotRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .rune-slot:hover {
+      border-color: rgba(59, 130, 246, 0.5);
+      background: rgba(59, 130, 246, 0.08);
+      box-shadow: 0 0 24px rgba(59, 130, 246, 0.1);
+    }
+
+    .rune-slot svg {
+      color: rgba(59, 130, 246, 0.25);
+      transition: color 0.3s;
+    }
+
+    .rune-slot:hover svg {
+      color: rgba(59, 130, 246, 0.5);
+    }
+
+    /* === Game Over === */
+    .gameover-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 8, 15, 0.88);
+      backdrop-filter: blur(20px) saturate(0.8);
+    }
+
+    .gameover-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 52px;
+      letter-spacing: 6px;
+      color: #dc2626;
+      text-shadow: 0 0 40px rgba(220, 38, 38, 0.4), 0 0 80px rgba(220, 38, 38, 0.15);
+      animation: titleReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+      transform: scale(0.9) translateY(20px);
+    }
+
+    @keyframes titleReveal {
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .loot-box {
+      background: rgba(17, 24, 39, 0.6);
+      border: 1px solid rgba(250, 204, 21, 0.15);
+      border-radius: 24px;
+      padding: 32px 40px;
+      backdrop-filter: blur(16px);
+      animation: lootSlide 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    @keyframes lootSlide {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .btn-ghost {
+      padding: 16px 32px;
+      background: transparent;
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: rgba(148, 163, 184, 0.8);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      letter-spacing: 1px;
+      flex: 1;
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(148, 163, 184, 0.5);
+      color: rgba(226, 232, 240, 1);
+      background: rgba(148, 163, 184, 0.05);
+    }
+
+    .btn-solid {
+      padding: 16px 32px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border: none;
+      border-radius: 16px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      letter-spacing: 1px;
+      flex: 1;
+      box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-solid:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-solid:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* === Game Screen === */
+    .game-canvas {
+      position: absolute;
+      inset: 0;
+      background: #06080f;
+    }
+
+    .hud-bar {
+      height: 6px;
+      border-radius: 3px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .hud-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.2s ease-out;
+    }
+
+    /* === Scrollbar === */
+    .custom-scroll::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(59, 130, 246, 0.2);
+      border-radius: 3px;
+    }
+
+    /* === Entrance Animations === */
+    .fade-up {
+      animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stagger-1 { animation-delay: 0.1s; }
+    .stagger-2 { animation-delay: 0.2s; }
+    .stagger-3 { animation-delay: 0.3s; }
+    .stagger-4 { animation-delay: 0.4s; }
+
+    /* === Screen shake === */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-3px); }
+      20%, 40%, 60%, 80% { transform: translateX(3px); }
+    }
+
+    .shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* === Damage flash === */
+    @keyframes damageFlash {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 0.3; }
+    }
+
+    .damage-flash {
+      animation: damageFlash 0.3s ease-out;
+    }
+
+    /* === Floating text === */
+    .float-text {
+      position: absolute;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      pointer-events: none;
+      animation: floatUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-50px) scale(1.1); }
+    }
+
+    /* === XP bar glow === */
+    .xp-glow {
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.3);
+    }
+
+    /* === Level up flash === */
+    @keyframes levelUpFlash {
+      0% { opacity: 0; transform: scale(0.5); }
+      50% { opacity: 1; transform: scale(1.2); }
+      100% { opacity: 0; transform: scale(1.5); }
+    }
+
+    .level-up-flash {
+      animation: levelUpFlash 1s ease-out forwards;
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-frame" id="app">
+    <!-- ==================== SCREEN 1: MAIN LOBBY ==================== -->
+    <div class="screen active" id="screen-lobby">
+      <div class="lobby-bg"></div>
+      <div class="lobby-aura"></div>
+      <div class="lobby-particles" id="lobby-particles"></div>
+
+      <!-- Top Header -->
+      <div class="absolute top-0 left-0 right-0 z-20 flex justify-end p-6 pt-8">
+        <div class="currency-pill fade-up">
+          <svg class="diamond" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L2 9l10 13 10-13L12 2zm0 3.5L18.5 9 12 18.5 5.5 9 12 5.5z"/>
+          </svg>
+          <span id="lobby-currency">1,500</span>
+        </div>
+      </div>
+
+      <!-- Wizard -->
+      <div class="wizard-container">
+        <svg class="wizard-silhouette" viewBox="0 0 200 280" fill="none">
+          <defs>
+            <linearGradient id="wizGrad" x1="100" y1="0" x2="100" y2="280" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1e293b"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+            <filter id="wizGlow">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Staff -->
+          <rect x="145" y="60" width="5" height="180" rx="2.5" fill="#1e3a5f"/>
+          <circle cx="147.5" cy="55" r="10" fill="url(#wizGrad)" stroke="#3b82f6" stroke-width="1.5" opacity="0.6"/>
+          <circle cx="147.5" cy="55" r="6" fill="#3b82f6" opacity="0.3"/>
+          <!-- Robe body -->
+          <path d="M70 100 Q100 85 130 100 L140 240 Q100 255 60 240 Z" fill="url(#wizGrad)"/>
+          <!-- Hood -->
+          <path d="M85 50 Q100 30 115 50 L120 85 Q100 95 80 85 Z" fill="url(#wizGrad)"/>
+          <!-- Face shadow -->
+          <ellipse cx="100" cy="65" rx="10" ry="8" fill="#020617" opacity="0.6"/>
+          <!-- Eyes -->
+          <circle cx="96" cy="63" r="2.5" fill="#3b82f6" opacity="0.7"/>
+          <circle cx="104" cy="63" r="2.5" fill="#3b82f6" opacity="0.7"/>
+          <!-- Shoulders -->
+          <ellipse cx="70" cy="105" rx="18" ry="12" fill="url(#wizGrad)"/>
+          <ellipse cx="130" cy="105" rx="18" ry="12" fill="url(#wizGrad)"/>
+          <!-- Sleeves -->
+          <path d="M55 105 Q40 140 50 170" stroke="url(#wizGrad)" stroke-width="14" stroke-linecap="round" fill="none"/>
+          <path d="M145 105 Q160 140 150 170" stroke="url(#wizGrad)" stroke-width="14" stroke-linecap="round" fill="none"/>
+          <!-- Bottom hem -->
+          <path d="M60 240 Q100 255 140 240" stroke="#3b82f6" stroke-width="1" opacity="0.2" fill="none"/>
+          <!-- Magic particles on staff -->
+          <circle cx="147.5" cy="45" r="2" fill="#3b82f6" opacity="0.5">
+            <animate attributeName="cy" values="45;35;45" dur="2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.5;0;0.5" dur="2s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="152" cy="50" r="1.5" fill="#06b6d4" opacity="0.4">
+            <animate attributeName="cy" values="50;38;50" dur="2.5s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.4;0;0.4" dur="2.5s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+        <div class="wizard-glow"></div>
+      </div>
+
+      <!-- Bottom Controls -->
+      <div class="absolute bottom-0 left-0 right-0 z-20 flex flex-col items-center pb-10 px-6">
+        <div class="flex items-center gap-5 mb-6 fade-up stagger-2">
+          <button class="btn-icon" id="btn-settings" aria-label="Settings">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.67 15 1.65 1.65 0 0 0 3 13.5V13a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V21a2 2 0 1 1 4 0v-.09a1.65 1.65 0 0 0 1-1.51 1.65 1.65 0 0 0 1.82.33l.06.06a2 2 0 1 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0-.33-1.82V13a2 2 0 1 1 4 0v.5a1.65 1.65 0 0 0-1 1.51z"/>
+            </svg>
+          </button>
+
+          <button class="btn-play" id="btn-play" onclick="goToGame()">
+            <span>PLAY</span>
+          </button>
+
+          <button class="btn-icon" id="btn-upgrades" onclick="goToUpgrades()" aria-label="Upgrades">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-600 font-medium tracking-[3px] uppercase fade-up stagger-3">Tap to begin your journey</p>
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN 2: UPGRADES ==================== -->
+    <div class="screen" id="screen-upgrades">
+      <div class="absolute inset-0 bg-gradient-to-b from-void-950 via-void-900 to-void-950"></div>
+      <div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(circle at 1px 1px, rgba(59,130,246,0.5) 1px, transparent 0); background-size: 32px 32px;"></div>
+
+      <!-- Header -->
+      <div class="relative z-10 flex items-center justify-between px-5 pt-8 pb-4">
+        <button class="btn-icon" style="width:44px;height:44px;" onclick="goToLobby()" aria-label="Back">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <h1 class="font-display font-bold text-lg text-slate-200 tracking-[3px]">SANCTUM UPGRADES</h1>
+        <div class="currency-pill" style="padding:6px 14px;font-size:14px;">
+          <svg class="diamond" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L2 9l10 13 10-13L12 2zm0 3.5L18.5 9 12 18.5 5.5 9 12 5.5z"/>
+          </svg>
+          <span id="upgrade-currency">1,500</span>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="relative z-10 px-5 pb-4">
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="stats" onclick="switchTab('stats')">Stats</button>
+          <button class="tab-btn" data-tab="runes" onclick="switchTab('runes')">Runes</button>
+          <button class="tab-btn" data-tab="equipment" onclick="switchTab('equipment')">Equipment</button>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="relative z-10 px-5 pb-4 flex-1 overflow-y-auto custom-scroll" style="height: calc(100% - 180px);">
+        <!-- Stats Tab -->
+        <div id="tab-stats" class="tab-content space-y-3">
+          <div class="upgrade-card">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                  <svg width="20" height="20" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="font-display font-semibold text-[15px] text-slate-200">Attack Speed</p>
+                  <p class="text-xs text-slate-500 font-medium mt-0.5">Lv. <span id="as-lvl">5</span></p>
+                </div>
+              </div>
+              <button class="btn-upgrade" id="btn-as" onclick="upgrade('as', 200)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2L2 9l10 13 10-13L12 2zm0 3.5L18.5 9 12 18.5 5.5 9 12 5.5z"/>
+                </svg>
+                200
+              </button>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="as-bar" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div class="upgrade-card">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center">
+                  <svg width="20" height="20" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <path d="M12 18v-6M9 15l3-3 3 3"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="font-display font-semibold text-[15px] text-slate-200">Base Damage</p>
+                  <p class="text-xs text-slate-500 font-medium mt-0.5">Lv. <span id="bd-lvl">3</span></p>
+                </div>
+              </div>
+              <button class="btn-upgrade" id="btn-bd" onclick="upgrade('bd', 400)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2L2 9l10 13 10-13L12 2zm0 3.5L18.5 9 12 18.5 5.5 9 12 5.5z"/>
+                </svg>
+                400
+              </button>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="bd-bar" style="width: 30%"></div>
+            </div>
+          </div>
+
+          <div class="upgrade-card">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+                  <svg width="20" height="20" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="font-display font-semibold text-[15px] text-slate-200">Max Health</p>
+                  <p class="text-xs text-slate-500 font-medium mt-0.5">Lv. <span id="mh-lvl">4</span></p>
+                </div>
+              </div>
+              <button class="btn-upgrade" id="btn-mh" onclick="upgrade('mh', 150)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2L2 9l10 13 10-13L12 2zm0 3.5L18.5 9 12 18.5 5.5 9 12 5.5z"/>
+                </svg>
+                150
+              </button>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="mh-bar" style="width: 40%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Runes Tab -->
+        <div id="tab-runes" class="tab-content hidden">
+          <div class="text-center py-16">
+            <div class="w-16 h-16 rounded-2xl bg-blue-500/5 border border-blue-500/10 flex items-center justify-center mx-auto mb-4">
+              <svg width="28" height="28" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" opacity="0.4">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+            <p class="text-slate-500 text-sm font-medium">Runes coming soon</p>
+          </div>
+        </div>
+
+        <!-- Equipment Tab -->
+        <div id="tab-equipment" class="tab-content hidden">
+          <div class="text-center py-16">
+            <div class="w-16 h-16 rounded-2xl bg-blue-500/5 border border-blue-500/10 flex items-center justify-center mx-auto mb-4">
+              <svg width="28" height="28" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" opacity="0.4">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+              </svg>
+            </div>
+            <p class="text-slate-500 text-sm font-medium">Equipment coming soon</p>
+          </div>
+        </div>
+
+        <!-- Rune Synergy -->
+        <div class="mt-5 mb-4">
+          <p class="font-display font-semibold text-sm text-slate-400 tracking-[2px] uppercase mb-4">Rune Synergy</p>
+          <div class="flex items-center justify-center gap-5">
+            <div class="rune-slot">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+            </div>
+            <div class="rune-slot">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+            </div>
+            <div class="rune-slot">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN 3: GAMEPLAY ==================== -->
+    <div class="screen" id="screen-game">
+      <canvas class="game-canvas" id="game-canvas"></canvas>
+
+      <!-- HUD -->
+      <div class="absolute top-0 left-0 right-0 z-20 p-4 pt-6 pointer-events-none">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="flex-1">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-display font-bold text-emerald-400 tracking-wider">HP</span>
+              <span class="text-[11px] font-display font-bold text-slate-400" id="hp-text">100/100</span>
+            </div>
+            <div class="hud-bar">
+              <div class="hud-fill bg-gradient-to-r from-emerald-500 to-emerald-400" id="hp-bar" style="width:100%"></div>
+            </div>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-display font-bold text-blue-400 tracking-wider">XP</span>
+              <span class="text-[11px] font-display font-bold text-slate-400" id="xp-text">Lv. 1</span>
+            </div>
+            <div class="hud-bar">
+              <div class="hud-fill bg-gradient-to-r from-blue-500 to-cyan-400 xp-glow" id="xp-bar" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#facc15">
+              <path d="M12 2L2 9l10 13 10-13L12 2zm0 3.5L18.5 9 12 18.5 5.5 9 12 5.5z"/>
+            </svg>
+            <span class="text-sm font-display font-bold text-yellow-400" id="game-currency">0</span>
+          </div>
+          <div class="text-xs font-display font-bold text-slate-500 tracking-wider" id="timer">00:00</div>
+        </div>
+      </div>
+
+      <!-- Pause Button -->
+      <button class="absolute top-6 right-4 z-20 btn-icon" style="width:40px;height:40px;" onclick="pauseGame()" aria-label="Pause">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24">
+          <rect x="6" y="4" width="4" height="16" rx="1"/>
+          <rect x="14" y="4" width="4" height="16" rx="1"/>
+        </svg>
+      </button>
+
+      <!-- Damage Flash Overlay -->
+      <div class="absolute inset-0 z-10 pointer-events-none opacity-0" id="damage-overlay" style="background: radial-gradient(circle at center, rgba(220,38,38,0.15) 0%, transparent 70%);"></div>
+
+      <!-- Floating Text Container -->
+      <div class="absolute inset-0 z-30 pointer-events-none" id="float-container"></div>
+    </div>
+
+    <!-- ==================== SCREEN 4: GAME OVER ==================== -->
+    <div class="screen" id="screen-gameover">
+      <div class="gameover-bg"></div>
+
+      <div class="absolute inset-0 flex flex-col items-center justify-center px-8 z-10">
+        <h1 class="gameover-title mb-2">YOU DIED</h1>
+        <p class="text-slate-500 text-sm font-medium mb-10 tracking-wider" id="survived-text">Survived 00:00</p>
+
+        <div class="loot-box mb-10 w-full max-w-[280px]">
+          <p class="text-xs font-display font-bold text-slate-400 tracking-[3px] uppercase text-center mb-4">Loot Acquired</p>
+          <div class="flex items-center justify-center gap-3">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="#facc15" style="filter: drop-shadow(0 0 12px rgba(250,204,21,0.4));">
+              <path d="M12 2L2 9l10 13 10-13L12 2zm0 3.5L18.5 9 12 18.5 5.5 9 12 5.5z"/>
+            </svg>
+            <span class="font-display font-bold text-4xl text-yellow-400" id="loot-amount">+350</span>
+          </div>
+        </div>
+
+        <div class="flex gap-3 w-full max-w-[320px]">
+          <button class="btn-ghost" onclick="restartGame()">RESTART</button>
+          <button class="btn-solid" onclick="goToLobby()">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE ====================
+    let currency = 1500;
+    const upgrades = {
+      as: { lvl: 5, max: 10, cost: 200, bar: 'as-bar', lvlEl: 'as-lvl', btn: 'btn-as' },
+      bd: { lvl: 3, max: 10, cost: 400, bar: 'bd-bar', lvlEl: 'bd-lvl', btn: 'btn-bd' },
+      mh: { lvl: 4, max: 10, cost: 150, bar: 'mh-bar', lvlEl: 'mh-lvl', btn: 'btn-mh' }
+    };
+
+    // ==================== NAVIGATION ====================
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + id).classList.add('active');
+    }
+
+    function goToLobby() {
+      showScreen('lobby');
+      updateCurrencyDisplay();
+      stopGame();
+    }
+
+    function goToUpgrades() {
+      showScreen('upgrades');
+      updateCurrencyDisplay();
+    }
+
+    function goToGame() {
+      showScreen('game');
+      startGame();
+    }
+
+    function goToGameOver() {
+      showScreen('gameover');
+      const loot = Math.floor(gameTime / 2) + Math.floor(Math.random() * 100) + 50;
+      document.getElementById('loot-amount').textContent = '+' + loot;
+      currency += loot;
+      const mins = Math.floor(gameTime / 60).toString().padStart(2, '0');
+      const secs = (gameTime % 60).toString().padStart(2, '0');
+      document.getElementById('survived-text').textContent = `Survived ${mins}:${secs}`;
+    }
+
+    function updateCurrencyDisplay() {
+      document.getElementById('lobby-currency').textContent = currency.toLocaleString();
+      document.getElementById('upgrade-currency').textContent = currency.toLocaleString();
+      Object.keys(upgrades).forEach(key => {
+        const u = upgrades[key];
+        const btn = document.getElementById(u.btn);
+        if (u.lvl >= u.max) {
+          btn.innerHTML = 'MAX';
+          btn.disabled = true;
+        } else {
+          btn.disabled = currency < u.cost;
+        }
+      });
+    }
+
+    // ==================== UPGRADES ====================
+    function upgrade(key, cost) {
+      const u = upgrades[key];
+      if (currency >= cost && u.lvl < u.max) {
+        currency -= cost;
+        u.lvl++;
+        u.cost = Math.floor(u.cost * 1.3);
+        document.getElementById(u.lvlEl).textContent = u.lvl;
+        document.getElementById(u.bar).style.width = (u.lvl / u.max * 100) + '%';
+        const btn = document.getElementById(u.btn);
+        if (u.lvl >= u.max) {
+          btn.innerHTML = 'MAX';
+          btn.disabled = true;
+        } else {
+          btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 9l10 13 10-13L12 2zm0 3.5L18.5 9 12 18.5 5.5 9 12 5.5z"/></svg> ${u.cost}`;
+        }
+        updateCurrencyDisplay();
+
+        // Visual feedback
+        const card = btn.closest('.upgrade-card');
+        card.style.transform = 'scale(1.02)';
+        card.style.borderColor = 'rgba(59, 130, 246, 0.4)';
+        setTimeout(() => {
+          card.style.transform = '';
+          card.style.borderColor = '';
+        }, 300);
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+    }
+
+    // ==================== LOBBY PARTICLES ====================
+    function createLobbyParticles() {
+      const container = document.getElementById('lobby-particles');
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.className = 'lp';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.top = (60 + Math.random() * 40) + '%';
+        p.style.animationDuration = (3 + Math.random() * 5) + 's';
+        p.style.animationDelay = Math.random() * 5 + 's';
+        p.style.width = (1 + Math.random() * 2) + 'px';
+        p.style.height = p.style.width;
+        container.appendChild(p);
+      }
+    }
+    createLobbyParticles();
+
+    // ==================== GAME ENGINE ====================
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    let gameRunning = false;
+    let gameTime = 0;
+    let gameTimer = null;
+    let animFrame = null;
+    let lastTime = 0;
+
+    // Game state
+    let player = { x: 0, y: 0, hp: 100, maxHp: 100, xp: 0, maxXp: 100, lvl: 1, speed: 3, atkSpeed: 1, damage: 10 };
+    let enemies = [];
+    let projectiles = [];
+    let particles = [];
+    let xpOrbs = [];
+    let diamonds = [];
+    let mouseX = 0, mouseY = 0;
+    let gameCurrency = 0;
+
+    function resizeCanvas() {
+      const frame = document.querySelector('.mobile-frame');
+      canvas.width = frame.clientWidth;
+      canvas.height = frame.clientHeight;
+    }
+
+    function startGame() {
+      resizeCanvas();
+      gameRunning = true;
+      gameTime = 0;
+      gameCurrency = 0;
+      player = {
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        hp: 100 + (upgrades.mh.lvl - 1) * 15,
+        maxHp: 100 + (upgrades.mh.lvl - 1) * 15,
+        xp: 0,
+        maxXp: 100,
+        lvl: 1,
+        speed: 2.5,
+        atkSpeed: 0.8 + (upgrades.as.lvl - 1) * 0.15,
+        damage: 10 + (upgrades.bd.lvl - 1) * 5
+      };
+      enemies = [];
+      projectiles = [];
+      particles = [];
+      xpOrbs = [];
+      diamonds = [];
+      lastTime = performance.now();
+      updateHUD();
+      gameTimer = setInterval(() => {
+        gameTime++;
+        const mins = Math.floor(gameTime / 60).toString().padStart(2, '0');
+        const secs = (gameTime % 60).toString().padStart(2, '0');
+        document.getElementById('timer').textContent = `${mins}:${secs}`;
+        spawnWave();
+      }, 1000);
+      animFrame = requestAnimationFrame(gameLoop);
+    }
+
+    function stopGame() {
+      gameRunning = false;
+      clearInterval(gameTimer);
+      cancelAnimationFrame(animFrame);
+    }
+
+    function pauseGame() {
+      gameRunning = !gameRunning;
+      if (gameRunning) {
+        lastTime = performance.now();
+        animFrame = requestAnimationFrame(gameLoop);
+      }
+    }
+
+    function spawnWave() {
+      const count = 2 + Math.floor(gameTime / 15) + Math.floor(Math.random() * 2);
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.max(canvas.width, canvas.height) * 0.6;
+        enemies.push({
+          x: player.x + Math.cos(angle) * dist,
+          y: player.y + Math.sin(angle) * dist,
+          hp: 15 + gameTime * 2,
+          maxHp: 15 + gameTime * 2,
+          speed: 0.8 + Math.min(gameTime * 0.03, 2),
+          size: 10 + Math.random() * 6,
+          flash: 0
+        });
+      }
+    }
+
+    function shoot() {
+      if (!gameRunning) return;
+      // Find nearest enemy
+      let nearest = null;
+      let nearestDist = Infinity;
+      enemies.forEach(e => {
+        const d = Math.hypot(e.x - player.x, e.y - player.y);
+        if (d < nearestDist && d < 250) {
+          nearestDist = d;
+          nearest = e;
+        }
+      });
+
+      if (nearest) {
+        const angle = Math.atan2(nearest.y - player.y, nearest.x - player.x);
+        projectiles.push({
+          x: player.x,
+          y: player.y,
+          vx: Math.cos(angle) * 6,
+          vy: Math.sin(angle) * 6,
+          damage: player.damage,
+          life: 60
+        });
+        // Muzzle flash
+        for (let i = 0; i < 3; i++) {
+          particles.push({
+            x: player.x + Math.cos(angle) * 12,
+            y: player.y + Math.sin(angle) * 12,
+            vx: Math.cos(angle + (Math.random() - 0.5)) * 2,
+            vy: Math.sin(angle + (Math.random() - 0.5)) * 2,
+            life: 10,
+            color: '#3b82f6',
+            size: 2
+          });
+        }
+      }
+    }
+
+    let shootTimer = null;
+    function startShooting() {
+      if (shootTimer) clearInterval(shootTimer);
+      shootTimer = setInterval(shoot, 1000 / player.atkSpeed);
+    }
+
+    function gameLoop(timestamp) {
+      if (!gameRunning) return;
+      const dt = Math.min((timestamp - lastTime) / 16.67, 3);
+      lastTime = timestamp;
+
+      ctx.fillStyle = '#06080f';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.03)';
+      ctx.lineWidth = 1;
+      const gridSize = 40;
+      const offsetX = -player.x % gridSize;
+      const offsetY = -player.y % gridSize;
+      for (let x = offsetX; x < canvas.width; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = offsetY; y < canvas.height; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      // Camera offset
+      const camX = player.x - canvas.width / 2;
+      const camY = player.y - canvas.height / 2;
+
+      // Draw XP orbs
+      xpOrbs.forEach((orb, i) => {
+        const dx = player.x - orb.x;
+        const dy = player.y - orb.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 80) {
+          orb.x += dx / dist * 4 * dt;
+          orb.y += dy / dist * 4 * dt;
+        }
+        if (dist < 15) {
+          player.xp += orb.val;
+          xpOrbs.splice(i, 1);
+          checkLevelUp();
+          updateHUD();
+          return;
+        }
+        ctx.beginPath();
+        ctx.arc(orb.x - camX, orb.y - camY, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#3b82f6';
+        ctx.fill();
+        ctx.shadowColor = '#3b82f6';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      // Draw diamonds
+      diamonds.forEach((d, i) => {
+        const dx = player.x - d.x;
+        const dy = player.y - d.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 100) {
+          d.x += dx / dist * 5 * dt;
+          d.y += dy / dist * 5 * dt;
+        }
+        if (dist < 15) {
+          gameCurrency += d.val;
+          document.getElementById('game-currency').textContent = gameCurrency;
+          diamonds.splice(i, 1);
+          return;
+        }
+        ctx.save();
+        ctx.translate(d.x - camX, d.y - camY);
+        ctx.rotate(Date.now() / 500);
+        ctx.beginPath();
+        ctx.moveTo(0, -6);
+        ctx.lineTo(5, 0);
+        ctx.lineTo(0, 6);
+        ctx.lineTo(-5, 0);
+        ctx.closePath();
+        ctx.fillStyle = '#facc15';
+        ctx.fill();
+        ctx.shadowColor = '#facc15';
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.restore();
+      });
+
+      // Draw enemies
+      enemies.forEach((e, ei) => {
+        const dx = player.x - e.x;
+        const dy = player.y - e.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 5) {
+          e.x += (dx / dist) * e.speed * dt;
+          e.y += (dy / dist) * e.speed * dt;
+        }
+
+        // Damage player
+        if (dist < 18) {
+          player.hp -= 0.5 * dt;
+          updateHUD();
+          if (player.hp <= 0) {
+            stopGame();
+            goToGameOver();
+            return;
+          }
+          if (Math.random() < 0.1) {
+            document.getElementById('damage-overlay').classList.add('damage-flash');
+            setTimeout(() => document.getElementById('damage-overlay').classList.remove('damage-flash'), 300);
+            document.getElementById('screen-game').classList.add('shake');
+            setTimeout(() => document.getElementById('screen-game').classList.remove('shake'), 400);
+          }
+        }
+
+        const sx = e.x - camX;
+        const sy = e.y - camY;
+
+        // Enemy body
+        ctx.beginPath();
+        ctx.arc(sx, sy, e.size, 0, Math.PI * 2);
+        ctx.fillStyle = e.flash > 0 ? '#ef4444' : '#1e293b';
+        ctx.fill();
+        ctx.strokeStyle = e.flash > 0 ? '#fca5a5' : '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Eyes
+        const eyeOffset = e.size * 0.3;
+        const eyeAngle = Math.atan2(player.y - e.y, player.x - e.x);
+        ctx.beginPath();
+        ctx.arc(sx + Math.cos(eyeAngle) * eyeOffset - 2, sy + Math.sin(eyeAngle) * eyeOffset - 2, 2, 0, Math.PI * 2);
+        ctx.arc(sx + Math.cos(eyeAngle) * eyeOffset + 2, sy + Math.sin(eyeAngle) * eyeOffset - 2, 2, 0, Math.PI * 2);
+        ctx.fillStyle = e.flash > 0 ? '#fca5a5' : '#64748b';
+        ctx.fill();
+
+        if (e.flash > 0) e.flash -= dt;
+      });
+
+      // Draw projectiles
+      projectiles.forEach((p, pi) => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+
+        if (p.life <= 0) {
+          projectiles.splice(pi, 1);
+          return;
+        }
+
+        const sx = p.x - camX;
+        const sy = p.y - camY;
+
+        // Trail
+        ctx.beginPath();
+        ctx.moveTo(sx - p.vx * 2, sy - p.vy * 2);
+        ctx.lineTo(sx, sy);
+        ctx.strokeStyle = 'rgba(59, 130, 246, 0.4)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#60a5fa';
+        ctx.fill();
+        ctx.shadowColor = '#3b82f6';
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Hit enemies
+        enemies.forEach((e, ei) => {
+          const dist = Math.hypot(p.x - e.x, p.y - e.y);
+          if (dist < e.size + 4) {
+            e.hp -= p.damage;
+            e.flash = 3;
+            projectiles.splice(pi, 1);
+
+            // Hit particles
+            for (let i = 0; i < 5; i++) {
+              particles.push({
+                x: e.x,
+                y: e.y,
+                vx: (Math.random() - 0.5) * 4,
+                vy: (Math.random() - 0.5) * 4,
+                life: 15,
+                color: '#3b82f6',
+                size: 2 + Math.random() * 2
+              });
+            }
+
+            if (e.hp <= 0) {
+              // Death particles
+              for (let i = 0; i < 8; i++) {
+                particles.push({
+                  x: e.x,
+                  y: e.y,
+                  vx: (Math.random() - 0.5) * 5,
+                  vy: (Math.random() - 0.5) * 5,
+                  life: 20,
+                  color: '#64748b',
+                  size: 2 + Math.random() * 3
+                });
+              }
+
+              // XP orb
+              xpOrbs.push({ x: e.x, y: e.y, val: 5 + Math.floor(Math.random() * 5) });
+
+              // Diamond chance
+              if (Math.random() < 0.15) {
+                diamonds.push({ x: e.x, y: e.y, val: 5 + Math.floor(Math.random() * 10) });
+              }
+
+              enemies.splice(ei, 1);
+            }
+          }
+        });
+      });
+
+      // Draw player
+      const px = canvas.width / 2;
+      const py = canvas.height / 2;
+
+      // Player glow
+      ctx.beginPath();
+      ctx.arc(px, py, 25, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.08)';
+      ctx.fill();
+
+      // Player body
+      ctx.beginPath();
+      ctx.arc(px, py, 12, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Player inner
+      ctx.beginPath();
+      ctx.arc(px, py, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#3b82f6';
+      ctx.fill();
+
+      // Direction indicator
+      if (enemies.length > 0) {
+        let nearest = null;
+        let nearestDist = Infinity;
+        enemies.forEach(e => {
+          const d = Math.hypot(e.x - player.x, e.y - player.y);
+          if (d < nearestDist) {
+            nearestDist = d;
+            nearest = e;
+          }
+        });
+        if (nearest) {
+          const angle = Math.atan2(nearest.y - player.y, nearest.x - player.x);
+          ctx.beginPath();
+          ctx.moveTo(px + Math.cos(angle) * 16, py + Math.sin(angle) * 16);
+          ctx.lineTo(px + Math.cos(angle) * 22, py + Math.sin(angle) * 22);
+          ctx.strokeStyle = 'rgba(59, 130, 246, 0.5)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+
+      // Particles
+      particles.forEach((p, pi) => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) {
+          particles.splice(pi, 1);
+          return;
+        }
+        ctx.globalAlpha = p.life / 20;
+        ctx.beginPath();
+        ctx.arc(p.x - camX, p.y - camY, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+
+      animFrame = requestAnimationFrame(gameLoop);
+    }
+
+    function checkLevelUp() {
+      if (player.xp >= player.maxXp) {
+        player.xp -= player.maxXp;
+        player.lvl++;
+        player.maxXp = Math.floor(player.maxXp * 1.3);
+        player.maxHp += 10;
+        player.hp = player.maxHp;
+        player.damage += 2;
+
+        // Level up visual
+        const flash = document.createElement('div');
+        flash.className = 'absolute inset-0 z-20 pointer-events-none level-up-flash';
+        flash.style.background = 'radial-gradient(circle at center, rgba(59,130,246,0.2) 0%, transparent 70%)';
+        document.getElementById('screen-game').appendChild(flash);
+        setTimeout(() => flash.remove(), 1000);
+
+        showFloatText('LEVEL UP!', canvas.width / 2, canvas.height / 2 - 40, '#3b82f6');
+        updateHUD();
+      }
+    }
+
+    function showFloatText(text, x, y, color) {
+      const el = document.createElement('div');
+      el.className = 'float-text';
+      el.textContent = text;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.color = color;
+      document.getElementById('float-container').appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }
+
+    function updateHUD() {
+      const hpPct = Math.max(0, (player.hp / player.maxHp) * 100);
+      document.getElementById('hp-bar').style.width = hpPct + '%';
+      document.getElementById('hp-text').textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
+
+      const xpPct = Math.min(100, (player.xp / player.maxXp) * 100);
+      document.getElementById('xp-bar').style.width = xpPct + '%';
+      document.getElementById('xp-text').textContent = `Lv. ${player.lvl}`;
+    }
+
+    function restartGame() {
+      goToGame();
+    }
+
+    // Mouse/touch controls
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouseX = e.clientX - rect.left;
+      mouseY = e.clientY - rect.top;
+    });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const touch = e.touches[0];
+      mouseX = touch.clientX - rect.left;
+      mouseY = touch.clientY - rect.top;
+    }, { passive: false });
+
+    // Move player toward mouse
+    setInterval(() => {
+      if (!gameRunning) return;
+      const dx = (mouseX - canvas.width / 2);
+      const dy = (mouseY - canvas.height / 2);
+      const dist = Math.hypot(dx, dy);
+      if (dist > 5) {
+        player.x += (dx / dist) * player.speed;
+        player.y += (dy / dist) * player.speed;
+      }
+    }, 16);
+
+    // Start shooting
+    startShooting();
+
+    // Resize handler
+    window.addEventListener('resize', () => {
+      if (gameRunning) resizeCanvas();
+    });
+
+    // Initial currency update
+    updateCurrencyDisplay();
+  </script>
+</body>
+</html>
